@@ -1,8 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { ControllerRenderProps, useForm } from "react-hook-form";
-import { file, z } from "zod";
+import {
+  ControllerRenderProps,
+  useForm,
+  UseFormSetError,
+} from "react-hook-form";
+import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,11 +26,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { memo, useEffect, useMemo, useState } from "react";
+import { memo, useState } from "react";
 
-// 1. TIPOS DE CONFIGURACIÓN
-// Esto define qué propiedades puede tener un campo
 export type FieldConfig = {
   name: string;
   label: string;
@@ -37,12 +38,13 @@ export type FieldConfig = {
 };
 
 interface DynamicFormProps {
-  title?: string;
   schema: z.ZodType<any, any>; // El esquema de validación Zod
-  defaultValues: any; // Los datos iniciales
+  defaultValues?: any; // Los datos iniciales
   fields: FieldConfig[]; // La lista de campos a dibujar
-  onSubmit?: (data: unknown) => void; // Función al guardar
-  onChange?: (data: unknown) => void; // Función al guardar
+  type?: "new" | "update";
+  confirmName?: string;
+  onSubmit?: (data: any, setError: UseFormSetError<any>) => void;
+  className?: string;
 }
 
 const FormDynamicInput = memo(
@@ -75,6 +77,7 @@ const FormDynamicInput = memo(
         return (
           <Input
             {...field}
+            value={field.value ?? ""}
             type={fieldConfig.type}
             placeholder={fieldConfig.placeholder}
             // Truco para inputs numéricos en react-hook-form
@@ -95,17 +98,19 @@ const FormDynamicInput = memo(
 FormDynamicInput.displayName = "FormDynamicInput";
 
 export function DynamicForm({
-  title,
   schema,
-  defaultValues,
+  defaultValues = {},
   fields,
   onSubmit,
+  type = "new",
+  confirmName,
+  className,
 }: DynamicFormProps) {
   const [show, setShow] = useState(false);
 
   const form = useForm({
     resolver: zodResolver(schema),
-    defaultValues,
+    defaultValues: defaultValues,
     mode: "onChange",
   });
 
@@ -113,74 +118,73 @@ export function DynamicForm({
     setShow(JSON.stringify(form.getValues()) != JSON.stringify(defaultValues));
   };
 
-  useEffect(() => {
-    if (defaultValues) {
-      console.log(defaultValues);
-      form.reset(defaultValues);
-    }
-  }, [defaultValues, form]);
-
   const handleReset = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     form.reset(defaultValues);
     setShow(false);
   };
-
+  const handleSubmitWrapper = (data: any) => {
+    if (onSubmit) {
+      onSubmit(data, form.setError);
+    }
+  };
   return (
-    <Card className="w-full border-sidebar-border">
-      {title && (
-        <CardHeader>
-          <CardTitle>{title}</CardTitle>
-        </CardHeader>
-      )}
-
-      <CardContent>
-        <Form {...form}>
-          <form
-            onSubmit={onSubmit && form.handleSubmit(onSubmit)}
-            onChange={handleOnChange}
-            className="space-y-6"
-          >
-            {/* GRID DINÁMICO */}
-            <div className="grid grid-cols-1 md:grid-cols-2 md:2xl:grid-cols-3 md:3xl:grid-cols-4 gap-4">
-              {fields.map((fieldConfig) => (
-                <FormField
-                  key={fieldConfig.name}
-                  control={form.control}
-                  name={fieldConfig.name}
-                  render={({ field }) => (
-                    <FormItem className={fieldConfig.className || "col-span-1"}>
-                      <FormLabel>{fieldConfig.label}</FormLabel>
-                      <FormControl>
-                        <FormDynamicInput
-                          field={field}
-                          fieldConfig={fieldConfig}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              ))}
-            </div>
-            {show && (
-              <div className="flex w-full gap-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  className=" md:w-auto"
-                  onClick={handleReset}
-                >
-                  Cancelar
-                </Button>
-                <Button type="submit" className=" md:w-auto">
-                  Guardar Cambios
-                </Button>
-              </div>
-            )}
-          </form>
-        </Form>
-      </CardContent>
-    </Card>
+    <Form {...form}>
+      <form
+        onSubmit={form.handleSubmit(handleSubmitWrapper)}
+        onChange={handleOnChange}
+        className="space-y-6"
+      >
+        {/* GRID DINÁMICO */}
+        <div className={`grid grid-cols-1 ${className} gap-4`}>
+          {fields.map((fieldConfig) => (
+            <FormField
+              key={fieldConfig.name}
+              control={form.control}
+              name={fieldConfig.name}
+              render={({ field }) => (
+                <FormItem className={fieldConfig.className || "col-span-1"}>
+                  <FormLabel>{fieldConfig.label}</FormLabel>
+                  <FormControl>
+                    <FormDynamicInput field={field} fieldConfig={fieldConfig} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          ))}
+        </div>
+        {type == "new" && (
+          <div className="flex w-full gap-4">
+            <Button
+              type="button"
+              variant="outline"
+              className=" md:w-auto"
+              onClick={handleReset}
+            >
+              Cancelar
+            </Button>
+            <Button type="submit" className=" md:w-auto">
+              Crear {confirmName}
+            </Button>
+          </div>
+        )}
+        {show && type == "update" && (
+          <div className="flex w-full gap-4">
+            <Button
+              type="button"
+              variant="outline"
+              className=" md:w-auto"
+              onClick={handleReset}
+            >
+              Cancelar
+            </Button>
+            <Button type="submit" className=" md:w-auto">
+              Guardar {confirmName}
+            </Button>
+          </div>
+        )}
+      </form>
+    </Form>
   );
 }

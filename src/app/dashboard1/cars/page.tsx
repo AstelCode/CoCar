@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { ModalForm } from "@/components/ui/ModalForm";
+import { ModalForm } from "@/components/ModalForm";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 

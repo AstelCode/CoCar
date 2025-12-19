@@ -1,8 +1,8 @@
 "use client";
 
 import { EmployeeForm } from "@/components/forms/EmployeeForm";
-import { DataTable } from "@/components/ui/data-table";
-import { ModalForm } from "@/components/ui/ModalForm";
+import { DataTable } from "@/components/data-table";
+import { ModalForm } from "@/components/ModalForm";
 import { fakeEmployees } from "@/constants/data";
 import { columns } from "../../table/columns";
 import { useState } from "react";

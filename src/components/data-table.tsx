@@ -39,7 +39,7 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from "./select";
+} from "./ui/select";
 
 interface TableSelectorProps {
   options?: { label: string; value: string }[]; // Lista de opciones (ej: [{label: 'Compras', value: 'compras'}])

@@ -11,12 +11,12 @@ import {
 } from "@/components/ui/dialog";
 
 interface ModalFormProps {
-  triggerText: string;
+  triggerText?: string;
   title: string;
   description?: string;
-  children: ReactNode; // Aquí inyectaremos los inputs
-  open: boolean; // Controlamos el estado desde fuera
-  setOpen: (open: boolean) => void;
+  children?: ReactNode; // Aquí inyectaremos los inputs
+  open?: boolean; // Controlamos el estado desde fuera
+  setOpen?: (open: boolean) => void;
 }
 
 export function ModalForm({
@@ -28,9 +28,12 @@ export function ModalForm({
 }: ModalFormProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button>{triggerText}</Button>
-      </DialogTrigger>
+      {triggerText && (
+        <DialogTrigger asChild>
+          <Button>{triggerText}</Button>
+        </DialogTrigger>
+      )}
+
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>

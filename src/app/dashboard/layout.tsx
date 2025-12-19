@@ -1,37 +1,16 @@
 "use client";
-
-import { Sidebar } from "@/components/ui/Sidebar";
-import { Users, Car, LucideHome } from "lucide-react";
+import { Sidebar, SidebarItems } from "@/components/Sidebar";
 import { ReactNode } from "react";
 
-const sidebarItems = [
-  {
-    title: "Home",
-    href: "/dashboard/",
-    icon: LucideHome,
-  },
-  {
-    title: "Carrros",
-    href: "/dashboard/cars",
-    icon: Car,
-  },
-  {
-    title: "Conductores",
-    href: "/dashboard/table?type=drivers",
-    icon: Users,
-  },
+const items: SidebarItems = [
+  { title: "Home", href: "/page", query: { pageId: "hola1" }, icon: "House" },
 ];
 
-export default function Dashboard({ children }: { children: ReactNode }) {
+export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-background">
-      {/* Sidebar fijo a la izquierda (oculto en móviles por ahora) */}
-      <aside className="hidden md:block h-full">
-        <Sidebar items={sidebarItems} />
-      </aside>
-
-      {/* Área de contenido principal */}
-      <main className="flex-1 overflow-y-auto bg-background ">{children}</main>
+    <div className="w-screen h-screen flex ">
+      <Sidebar items={items} basePath="/dashboard" />
+      <div className="ml-42 w-full h-full">{children}</div>
     </div>
   );
 }

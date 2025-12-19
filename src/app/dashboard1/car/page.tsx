@@ -2,7 +2,7 @@
 "use client";
 import { z } from "zod";
 
-import { DynamicForm, FieldConfig } from "@/components/ui/dynamic-form";
+import { DynamicForm, FieldConfig } from "@/components/dynamic-form";
 
 // --- CONFIGURACIÓN DE CARRO ---
 const carSchema = z.object({
